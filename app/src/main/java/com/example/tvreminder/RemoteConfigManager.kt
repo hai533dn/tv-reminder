@@ -1,0 +1,98 @@
+package com.example.tvreminder
+
+import android.content.Context
+import org.json.JSONObject
+import java.net.URL
+import java.util.Calendar
+import kotlin.concurrent.thread
+
+data class ReminderConfig(
+    val maxHours: Double,
+    val milestoneMinutes: Long,
+    val countdownSeconds: Int,
+    val title: String,
+    val tomorrowDayName: String,
+    val tomorrowSubjects: String
+)
+
+object RemoteConfigManager {
+    private const val CONFIG_URL = "https://githubusercontent.com"
+    private const val PREFS_NAME = "tv_reminder_prefs"
+    private const val KEY_CACHED_JSON = "cached_json"
+
+    fun fetchAndCacheConfig(context: Context, onComplete: ((ReminderConfig) -> Unit)? = null) {
+        thread {
+            try {
+                if (CONFIG_URL.contains("http") && !CONFIG_URL.contains("your-username")) {
+                    val jsonText = URL(CONFIG_URL).readText()
+                    JSONObject(jsonText)
+                    context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                        .edit()
+                        .putString(KEY_CACHED_JSON, jsonText)
+                        .apply()
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            } finally {
+                val config = getConfig(context)
+                onComplete?.invoke(config)
+            }
+        }
+    }
+
+    fun getConfig(context: Context): ReminderConfig {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val jsonStr = prefs.getString(KEY_CACHED_JSON, null)
+
+        val calendar = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, 1) }
+        val dayOfWeek = calendar.get(Calendar.DAY_OF_WEEK)
+        val dayName = when (dayOfWeek) {
+            Calendar.MONDAY -> "thứ hai"
+            Calendar.TUESDAY -> "thứ ba"
+            Calendar.WEDNESDAY -> "thứ tư"
+            Calendar.THURSDAY -> "thứ năm"
+            Calendar.FRIDAY -> "thứ sáu"
+            Calendar.SATURDAY -> "thứ bảy"
+            else -> "chủ nhật"
+        }
+
+        if (jsonStr != null) {
+            try {
+                val obj = JSONObject(jsonStr)
+                val timetable = obj.optJSONObject("timetable")
+                val subjects = timetable?.optString(dayOfWeek.toString())
+                    ?: "Chưa có lịch học ngày mai"
+
+                return ReminderConfig(
+                    maxHours = obj.optDouble("maxHours", 2.0),
+                    milestoneMinutes = obj.optLong("milestoneMinutes", 30L),
+                    countdownSeconds = obj.optInt("countdownSeconds", 14),
+                    title = obj.optString("title", "Xem ít thôi, nhớ lịch học nhé!"),
+                    tomorrowDayName = dayName,
+                    tomorrowSubjects = subjects
+                )
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+
+        val defaultSubjects = when (dayOfWeek) {
+            Calendar.MONDAY -> "Sáng: Chào cờ, Toán, Ngữ văn, Tiếng Anh, Vật lí"
+            Calendar.TUESDAY -> "Sáng: Toán, Hóa học, Sinh học, Lịch sử, Địa lí"
+            Calendar.WEDNESDAY -> "Sáng: Ngữ văn, Toán, Tin học, Thể dục"
+            Calendar.THURSDAY -> "Sáng: Tiếng Anh, Vật lí, Hóa học, GDCD"
+            Calendar.FRIDAY -> "Sáng: Toán, Ngữ văn, Công nghệ, Sinh hoạt lớp"
+            Calendar.SATURDAY -> "Nghỉ cuối tuần - Nhớ ôn bài nhé!"
+            else -> "Nghỉ cuối tuần - Chuẩn bị sách vở cho thứ hai!"
+        }
+
+        return ReminderConfig(
+            maxHours = 2.0,
+            milestoneMinutes = 30L,
+            countdownSeconds = 14,
+            title = "Xem ít thôi, nhớ lịch học nhé!",
+            tomorrowDayName = dayName,
+            tomorrowSubjects = defaultSubjects
+        )
+    }
+}
