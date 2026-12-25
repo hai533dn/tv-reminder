@@ -16,15 +16,24 @@ data class ReminderConfig(
 )
 
 object RemoteConfigManager {
-    private const val CONFIG_URL = "https://githubusercontent.com"
+    private const val CONFIG_URL = "https://gist.githubusercontent.com/hai533dn/tv_config.json"
     private const val PREFS_NAME = "tv_reminder_prefs"
     private const val KEY_CACHED_JSON = "cached_json"
 
     fun fetchAndCacheConfig(context: Context, onComplete: ((ReminderConfig) -> Unit)? = null) {
         thread {
             try {
-                if (CONFIG_URL.contains("http") && !CONFIG_URL.contains("your-username")) {
-                    val jsonText = URL(CONFIG_URL).readText()
+                if (CONFIG_URL.startsWith("http") && !CONFIG_URL.contains("TEN_USER")) {
+                    // Thêm tham số thời gian để vượt qua bộ nhớ đệm (cache) 5 phút của GitHub
+                    val freshUrl = "$CONFIG_URL?t=${System.currentTimeMillis()}"
+                    val connection = (URL(freshUrl).openConnection() as HttpURLConnection).apply {
+                        useCaches = false
+                        connectTimeout = 5000
+                        readTimeout = 5000
+                    }
+                    val jsonText = connection.inputStream.bufferedReader().use { it.readText() }
+
+                    // Kiểm tra định dạng JSON hợp lệ trước khi lưu vào máy
                     JSONObject(jsonText)
                     context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                         .edit()
@@ -66,7 +75,7 @@ object RemoteConfigManager {
                 return ReminderConfig(
                     maxHours = obj.optDouble("maxHours", 2.0),
                     milestoneMinutes = obj.optLong("milestoneMinutes", 30L),
-                    countdownSeconds = obj.optInt("countdownSeconds", 14),
+                    countdownSeconds = obj.optInt("countdownSeconds", 20),
                     title = obj.optString("title", "Xem ít thôi, nhớ lịch học nhé! - RamBapFamily"),
                     tomorrowDayName = dayName,
                     tomorrowSubjects = subjects
@@ -89,7 +98,7 @@ object RemoteConfigManager {
         return ReminderConfig(
             maxHours = 2.0,
             milestoneMinutes = 30L,
-            countdownSeconds = 14,
+            countdownSeconds = 20,
             title = "Xem ít thôi, nhớ lịch học nhé! - RamBapFamily",
             tomorrowDayName = dayName,
             tomorrowSubjects = defaultSubjects
