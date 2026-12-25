@@ -2,6 +2,7 @@ package com.example.tvreminder
 
 import android.content.Context
 import org.json.JSONObject
+import java.net.HttpURLConnection
 import java.net.URL
 import java.util.Calendar
 import kotlin.concurrent.thread
