@@ -67,7 +67,7 @@ object RemoteConfigManager {
                     maxHours = obj.optDouble("maxHours", 2.0),
                     milestoneMinutes = obj.optLong("milestoneMinutes", 30L),
                     countdownSeconds = obj.optInt("countdownSeconds", 14),
-                    title = obj.optString("title", "Xem ít thôi, nhớ lịch học nhé!"),
+                    title = obj.optString("title", "Xem ít thôi, nhớ lịch học nhé! - RamBapFamily"),
                     tomorrowDayName = dayName,
                     tomorrowSubjects = subjects
                 )
