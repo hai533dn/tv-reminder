@@ -77,11 +77,11 @@ object RemoteConfigManager {
         }
 
         val defaultSubjects = when (dayOfWeek) {
-            Calendar.MONDAY -> "Sáng: Chào cờ, Toán, Ngữ văn, Tiếng Anh, Vật lí"
-            Calendar.TUESDAY -> "Sáng: Toán, Hóa học, Sinh học, Lịch sử, Địa lí"
-            Calendar.WEDNESDAY -> "Sáng: Ngữ văn, Toán, Tin học, Thể dục"
-            Calendar.THURSDAY -> "Sáng: Tiếng Anh, Vật lí, Hóa học, GDCD"
-            Calendar.FRIDAY -> "Sáng: Toán, Ngữ văn, Công nghệ, Sinh hoạt lớp"
+            Calendar.MONDAY -> "SÁNG: Chào cờ | Toán | Tiếng Việt | Tiếng Việt |-| CHIỀU: Toán (TC) | Tiếng Anh | TV (TC)"
+            Calendar.TUESDAY -> "SÁNG: Tiếng Anh | Toán | Tiếng Việt | Âm nhạc |-| CHIỀU: Đạo đức | Tiếng Anh | Mỹ thuật"
+            Calendar.WEDNESDAY -> "SÁNG: Tiếng Việt | Tiếng Việt | Toán | Công nghệ |-| CHIỀU: TV (TC) | Khoa học | Toán (TC)"
+            Calendar.THURSDAY -> "SÁNG:: Tiếng Việt | Toán | Tiếng Anh | HĐTN |-| CHIỀU: TĐTV | GDTC | Tin học"
+            Calendar.FRIDAY -> "SÁNG: LSĐL | GDTC | Tiếng Việt | Khoa học |-| CHIỀU: Toán | SHL | LSĐL"
             Calendar.SATURDAY -> "Nghỉ cuối tuần - Nhớ ôn bài nhé!"
             else -> "Nghỉ cuối tuần - Chuẩn bị sách vở cho thứ hai!"
         }
@@ -90,7 +90,7 @@ object RemoteConfigManager {
             maxHours = 2.0,
             milestoneMinutes = 30L,
             countdownSeconds = 14,
-            title = "Xem ít thôi, nhớ lịch học nhé!",
+            title = "Xem ít thôi, nhớ lịch học nhé! - RamBapFamily",
             tomorrowDayName = dayName,
             tomorrowSubjects = defaultSubjects
         )
